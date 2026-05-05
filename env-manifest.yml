@@ -1,0 +1,55 @@
+infrastructure:
+  - key: PG_CONNECTION_STRING
+    label: PostgreSQL connection string
+    required: true
+    secret: true
+  - key: ORG_ID
+    label: Organization identifier
+    required: true
+    secret: false
+  - key: AGENT_ID
+    label: Agent identifier
+    required: true
+    secret: false
+  - key: RUN_ID
+    label: Run identifier
+    required: true
+    secret: false
+connector:
+  - key: GITHUB_TOKEN
+    label: GitHub token
+    required: true
+    secret: true
+  - key: CLOUD_API_TOKEN
+    label: Cloud provider API token
+    required: true
+    secret: true
+  - key: NOTION_TOKEN
+    label: Docs/Notion token
+    required: true
+    secret: true
+  - key: SLACK_BOT_TOKEN
+    label: Slack bot token
+    required: false
+    secret: true
+  - key: SLACK_CHANNEL_ID
+    label: Slack channel ID
+    required: false
+    secret: false
+channel:
+  - key: WEB_APP_DEMO
+    label: Web app demo
+    required: true
+    secret: false
+  - key: SLACK_BOT_TOKEN
+    label: Slack
+    required: false
+    secret: true
+  - key: CLI
+    label: CLI
+    required: false
+    secret: false
+  - key: GITHUB_TOKEN
+    label: GitHub PR comments
+    required: false
+    secret: true

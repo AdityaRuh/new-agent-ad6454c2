@@ -1,0 +1,270 @@
+version: "1.0"
+agent_id: "autosys-architect"
+
+tables:
+  result_sessions:
+    description: One design engagement and its current state
+    writable: true
+    write_mode: upsert
+    columns:
+      session_id:
+        type: uuid
+        required: true
+        auto_generate: true
+        description: Stable identifier for the design session
+      user_id:
+        type: string
+        required: true
+        max_length: 128
+        description: User or workspace identifier
+      title:
+        type: string
+        max_length: 200
+        description: "Short human-readable session title"
+      status:
+        type: string
+        required: true
+        max_length: 32
+        description: "Session state such as active, paused, or closed"
+      current_constraint_profile:
+        type: jsonb
+        required: true
+        description: "Latest known scale, latency, reliability, and budget constraints"
+      summary:
+        type: text
+        description: Rolling summary of the current architecture direction
+      created_at:
+        type: datetime
+        required: true
+        auto_generate: true
+        description: Created timestamp
+      updated_at:
+        type: datetime
+        required: true
+        auto_generate: true
+        description: Last updated timestamp
+    conflict_columns:
+      - session_id
+    indexes:
+      - columns: [user_id, status]
+        name: idx_result_sessions_user_status
+      - columns: [updated_at]
+        name: idx_result_sessions_updated_at
+  result_requests:
+    description: A single user prompt or requirement change snapshot
+    writable: true
+    write_mode: upsert
+    columns:
+      request_id:
+        type: uuid
+        required: true
+        auto_generate: true
+        description: Unique request snapshot identifier
+      session_id:
+        type: uuid
+        required: true
+        description: Owning design session
+      source_trigger:
+        type: string
+        required: true
+        max_length: 64
+        description: "Trigger type such as prompt, change request, or scheduled review"
+      user_prompt:
+        type: text
+        required: true
+        description: Original user request or change note
+      parsed_requirements:
+        type: jsonb
+        required: true
+        description: Structured requirements extracted from the prompt
+      constraint_profile:
+        type: jsonb
+        required: true
+        description: Constraint values at the time of analysis
+      created_at:
+        type: datetime
+        required: true
+        auto_generate: true
+        description: Created timestamp
+    conflict_columns:
+      - request_id
+    indexes:
+      - columns: [session_id, created_at]
+        name: idx_result_requests_session_created_at
+      - columns: [source_trigger]
+        name: idx_result_requests_source_trigger
+  result_architecture_options:
+    description: Candidate architectures generated for a request
+    writable: true
+    write_mode: upsert
+    columns:
+      option_id:
+        type: uuid
+        required: true
+        auto_generate: true
+        description: Unique architecture option identifier
+      request_id:
+        type: uuid
+        required: true
+        description: Request that produced the option
+      option_name:
+        type: string
+        required: true
+        max_length: 120
+        description: Short label for the option
+      architecture_summary:
+        type: text
+        required: true
+        description: "Plain-language description of the design"
+      diagram_mermaid:
+        type: text
+        required: true
+        description: Mermaid diagram for the option
+      tradeoffs:
+        type: jsonb
+        required: true
+        description: "Pros, cons, risks, and decision rationale"
+      assumptions:
+        type: jsonb
+        required: true
+        description: Assumptions used to shape the proposal
+      confidence:
+        type: float
+        required: true
+        description: Confidence score for the recommendation
+      recommended:
+        type: boolean
+        required: true
+        description: Marks the preferred option
+      created_at:
+        type: datetime
+        required: true
+        auto_generate: true
+        description: Created timestamp
+    conflict_columns:
+      - option_id
+    indexes:
+      - columns: [request_id, recommended]
+        name: idx_result_architecture_options_request_recommended
+      - columns: [option_id]
+        name: idx_result_architecture_options_option_id
+  result_cost_estimates:
+    description: "Rough provider-specific cost snapshots for an option"
+    writable: true
+    write_mode: upsert
+    columns:
+      estimate_id:
+        type: uuid
+        required: true
+        auto_generate: true
+        description: Unique cost estimate identifier
+      option_id:
+        type: uuid
+        required: true
+        description: Architecture option being estimated
+      cloud_provider:
+        type: string
+        required: true
+        max_length: 32
+        description: "AWS, GCP, or Azure"
+      monthly_cost:
+        type: float
+        required: true
+        description: Rough monthly cost estimate
+      cost_breakdown:
+        type: jsonb
+        required: true
+        description: "High-level cost components and assumptions"
+      basis_notes:
+        type: text
+        description: Notes explaining the estimate basis
+      created_at:
+        type: datetime
+        required: true
+        auto_generate: true
+        description: Created timestamp
+    conflict_columns:
+      - estimate_id
+    indexes:
+      - columns: [option_id, cloud_provider]
+        name: idx_result_cost_estimates_option_provider
+  result_sources:
+    description: "Retrieved docs, repo evidence, or benchmark references"
+    writable: true
+    write_mode: upsert
+    columns:
+      source_id:
+        type: uuid
+        required: true
+        auto_generate: true
+        description: Unique source identifier
+      request_id:
+        type: uuid
+        required: true
+        description: Request that used the source
+      source_type:
+        type: string
+        required: true
+        max_length: 32
+        description: "repo, docs, benchmark, pricing, or note"
+      source_ref:
+        type: string
+        required: true
+        max_length: 256
+        description: "URL, path, or external reference"
+      excerpt:
+        type: text
+        description: Relevant extracted snippet
+      confidence:
+        type: float
+        required: true
+        description: Confidence in the source relevance
+      retrieved_at:
+        type: datetime
+        required: true
+        auto_generate: true
+        description: Retrieval timestamp
+    conflict_columns:
+      - source_id
+    indexes:
+      - columns: [request_id, source_type]
+        name: idx_result_sources_request_type
+  result_feedback:
+    description: "User reactions, ratings, and acceptance signals"
+    writable: true
+    write_mode: upsert
+    columns:
+      feedback_id:
+        type: uuid
+        required: true
+        auto_generate: true
+        description: Unique feedback record identifier
+      request_id:
+        type: uuid
+        required: true
+        description: Request that received the feedback
+      option_id:
+        type: uuid
+        required: true
+        description: Option being reviewed
+      rating:
+        type: integer
+        required: true
+        description: Simple usefulness rating
+      comments:
+        type: text
+        description: "Free-form user feedback"
+      accepted:
+        type: boolean
+        required: true
+        description: Whether the user accepted the recommendation
+      created_at:
+        type: datetime
+        required: true
+        auto_generate: true
+        description: Feedback timestamp
+    conflict_columns:
+      - feedback_id
+    indexes:
+      - columns: [request_id, accepted]
+        name: idx_result_feedback_request_accepted

@@ -1,0 +1,16 @@
+{
+  "name": "weekly-optimization",
+  "enabled": true,
+  "schedule": {
+    "kind": "cron",
+    "expr": "0 9 * * 1",
+    "tz": "UTC"
+  },
+  "sessionTarget": "active_sessions",
+  "wakeMode": "summary_then_optimize",
+  "payload": {
+    "kind": "agentTurn",
+    "message": "Weekly optimization review due for AutoSys Architect",
+    "timeoutSeconds": 600
+  }
+}
